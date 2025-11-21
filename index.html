@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portal multimedia con galerías de audio, video y contenido generado dinámicamente">
+    <meta name="author" content="Portal Multimedia">
+    <title>Portal Multimedia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        main {
+            width: 100%;
+            max-width: 1400px;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+        }
+
+        nav.buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 20px 40px;
+            font-size: 1.3em;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            display: block;
+        }
+
+        .btn-audio {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-audio:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(240, 147, 251, 0.4);
+        }
+
+        .btn-video {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .btn-video:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-corto {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .btn-corto:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(250, 112, 154, 0.4);
+        }
+
+        section.content-page {
+            display: none;
+            padding: 40px 20px;
+        }
+
+        section.content-page.active {
+            display: block;
+        }
+
+        header.header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header.header h2 {
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 12px 30px;
+            border: 2px solid white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .media-grid {
+            display: grid;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        article.media-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        article.media-card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .audio-player, .video-player {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        audio {
+            width: 100%;
+            height: 50px;
+        }
+
+        video {
+            width: 100%;
+            max-height: 400px;
+            border-radius: 10px;
+        }
+
+        .download-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .download-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.4);
+        }
+
+        canvas {
+            width: 100%;
+            max-width: 600px;
+            height: 300px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            margin-top: 40px;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            .btn {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <!-- Página de Inicio -->
+        <div id="home" class="container">
+            <h1>🎵 Portal Multimedia 🎬</h1>
+            <nav class="buttons" aria-label="Navegación principal">
+                <a href="#audios" class="btn btn-audio" onclick="showPage('audios'); return false;">
+                    🎵 Galería de Audios
+                </a>
+                <a href="#videos" class="btn btn-video" onclick="showPage('videos'); return false;">
+                    🎬 Galería de Videos
+                </a>
+                <a href="#corto" class="btn btn-corto" onclick="showPage('corto'); return false;">
+                    ⚽ Corto: El Gol de Iago
+                </a>
+            </nav>
+        </div>
+
+        <!-- Página de Audios -->
+        <section id="audios" class="content-page" aria-labelledby="audios-title">
+            <header class="header">
+                <h2 id="audios-title">🎵 Audios</h2>
+                <button class="back-btn" onclick="showPage('home')" aria-label="Volver al inicio">← Volver al Inicio</button>
+            </header>
+            <div class="media-grid">
+                <article class="media-card">
+                    <h3>Audio 1 - Melodía Electrónica</h3>
+                    <canvas id="audioCanvas1" aria-label="Visualización de forma de onda"></canvas>
+                    <audio id="audio1" controls aria-label="Reproducir melodía electrónica">
+                        Tu navegador no soporta el elemento de audio.
+                    </audio>
+                    <br>
+                    <a href="#" class="download-link" id="downloadAudio1" download="melodia-electronica.wav">⬇️ Descargar Audio 1</a>
+                </article>
+                <article class="media-card">
+                    <h3>Audio 2 - Ambiente Espacial</h3>
+                    <canvas id="audioCanvas2" aria-label="Visualización de forma de onda"></canvas>
+                    <audio id="audio2" controls aria-label="Reproducir ambiente espacial">
+                        Tu navegador no soporta el elemento de audio.
+                    </audio>
+                    <br>
+                    <a href="#" class="download-link" id="downloadAudio2" download="ambiente-espacial.wav">⬇️ Descargar Audio 2</a>
+                </article>
+                <article class="media-card">
+                    <h3>Audio 3 - Ritmo Sintético</h3>
+                    <canvas id="audioCanvas3" aria-label="Visualización de forma de onda"></canvas>
+                    <audio id="audio3" controls aria-label="Reproducir ritmo sintético">
+                        Tu navegador no soporta el elemento de audio.
+                    </audio>
+                    <br>
+                    <a href="#" class="download-link" id="downloadAudio3" download="ritmo-sintetico.wav">⬇️ Descargar Audio 3</a>
+                </article>
+            </div>
+        </section>
+
+        <!-- Página de Videos -->
+        <section id="videos" class="content-page" aria-labelledby="videos-title">
+            <header class="header">
+                <h2 id="videos-title">🎬 Videos</h2>
+                <button class="back-btn" onclick="showPage('home')" aria-label="Volver al inicio">← Volver al Inicio</button>
+            </header>
+            <div class="media-grid">
+                <article class="media-card">
+                    <h3>Video 1 - Animación Geométrica</h3>
+                    <canvas id="videoCanvas1" width="600" height="400" aria-label="Canvas de animación geométrica"></canvas>
+                    <video id="video1" controls style="display:none;" aria-label="Video de animación geométrica">
+                        Tu navegador no soporta el elemento de video.
+                    </video>
+                    <br>
+                    <a href="#" class="download-link" id="downloadVideo1" download="animacion-geometrica.webm">⬇️ Descargar Video 1</a>
+                </article>
+                <article class="media-card">
+                    <h3>Video 2 - Partículas en Movimiento</h3>
+                    <canvas id="videoCanvas2" width="600" height="400" aria-label="Canvas de partículas en movimiento"></canvas>
+                    <video id="video2" controls style="display:none;" aria-label="Video de partículas en movimiento">
+                        Tu navegador no soporta el elemento de video.
+                    </video>
+                    <br>
+                    <a href="#" class="download-link" id="downloadVideo2" download="particulas-movimiento.webm">⬇️ Descargar Video 2</a>
+                </article>
+            </div>
+        </section>
+
+        <!-- Página del Corto -->
+        <section id="corto" class="content-page" aria-labelledby="corto-title">
+            <header class="header">
+                <h2 id="corto-title">⚽ El Gol de Iago</h2>
+                <button class="back-btn" onclick="showPage('home')" aria-label="Volver al inicio">← Volver al Inicio</button>
+            </header>
+            <div class="media-grid">
+                <article class="media-card">
+                    <h3>⚽🎉 Corto Futbolístico con Audio</h3>
+                    <canvas id="cortoCanvas" width="800" height="600" aria-label="Canvas del corto futbolístico"></canvas>
+                    <video id="cortoVideo" controls style="display:none;" aria-label="Video del gol de Iago">
+                        Tu navegador no soporta el elemento de video.
+                    </video>
+                    <br>
+                    <a href="#" class="download-link" id="downloadCorto" download="gol-de-iago.webm">⬇️ Descargar Corto</a>
+                    <br><br>
+                    <details>
+                        <summary style="cursor: pointer; color: #667eea; font-weight: bold; margin-top: 15px;">📋 Ver enlace directo del corto</summary>
+                        <div style="margin-top: 15px; padding: 15px; background: #f0f0f0; border-radius: 8px;">
+                            <label for="cortoUrl" style="display: block; margin-bottom: 8px; font-weight: bold;">URL del video:</label>
+                            <input type="url" id="cortoUrl" readonly style="width: 100%; padding: 10px; border: 2px solid #667eea; border-radius: 5px; font-family: monospace; font-size: 0.9em;">
+                            <button onclick="copyCortoUrl()" style="margin-top: 10px; padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">📋 Copiar enlace</button>
+                            <span id="copyMessage" style="margin-left: 10px; color: green; font-weight: bold; display: none;">✓ Copiado!</span>
+                        </div>
+                    </details>
+                </article>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2024 Portal Multimedia. Creado con HTML5, Canvas API y Web Audio API.</p>
+        </footer>
+    </main>
+
+    <script>
+        // Función para crear audio sintético
+        function createSyntheticAudio(audioId, canvasId, downloadId, type) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const duration = 10;
+            const sampleRate = audioContext.sampleRate;
+            const audioBuffer = audioContext.createBuffer(2, sampleRate * duration, sampleRate);
+
+            for (let channel = 0; channel < audioBuffer.numberOfChannels; channel++) {
+                const data = audioBuffer.getChannelData(channel);
+                
+                for (let i = 0; i < audioBuffer.length; i++) {
+                    const t = i / sampleRate;
+                    let sample = 0;
+                    
+                    if (type === 1) {
+                        sample = Math.sin(2 * Math.PI * 440 * t) * 0.2 +
+                                Math.sin(2 * Math.PI * 554.37 * t) * 0.15 +
+                                Math.sin(2 * Math.PI * 659.25 * t) * 0.1;
+                        sample *= (1 - Math.exp(-t * 2));
+                    } else if (type === 2) {
+                        sample = Math.sin(2 * Math.PI * 220 * t + Math.sin(t * 2)) * 0.3 +
+                                Math.sin(2 * Math.PI * 110 * t) * 0.2;
+                        sample *= (1 - Math.exp(-t * 1.5));
+                    } else if (type === 3) {
+                        const beat = Math.floor(t * 2) % 2;
+                        sample = Math.sin(2 * Math.PI * (beat ? 330 : 440) * t) * 0.25 +
+                                Math.sin(2 * Math.PI * 880 * t) * 0.1;
+                        sample *= (1 - Math.exp(-t * 2));
+                    }
+                    
+                    if (t > duration - 0.5) {
+                        sample *= (duration - t) / 0.5;
+                    }
+                    
+                    data[i] = sample;
+                }
+            }
+
+            const wavBlob = bufferToWave(audioBuffer);
+            const url = URL.createObjectURL(wavBlob);
+            
+            const audioElement = document.getElementById(audioId);
+            audioElement.src = url;
+            audioElement.load();
+            
+            const downloadLink = document.getElementById(downloadId);
+            downloadLink.href = url;
+
+            drawWaveform(canvasId, audioBuffer);
+        }
+
+        function bufferToWave(buffer) {
+            const length = buffer.length * buffer.numberOfChannels * 2 + 44;
+            const arrayBuffer = new ArrayBuffer(length);
+            const view = new DataView(arrayBuffer);
+            const channels = [];
+            let offset = 0;
+            let pos = 0;
+
+            setUint32(0x46464952);
+            setUint32(length - 8);
+            setUint32(0x45564157);
+            setUint32(0x20746d66);
+            setUint32(16);
+            setUint16(1);
+            setUint16(buffer.numberOfChannels);
+            setUint32(buffer.sampleRate);
+            setUint32(buffer.sampleRate * 2 * buffer.numberOfChannels);
+            setUint16(buffer.numberOfChannels * 2);
+            setUint16(16);
+            setUint32(0x61746164);
+            setUint32(length - pos - 4);
+
+            for (let i = 0; i < buffer.numberOfChannels; i++) {
+                channels.push(buffer.getChannelData(i));
+            }
+
+            while (pos < length) {
+                for (let i = 0; i < buffer.numberOfChannels; i++) {
+                    let sample = Math.max(-1, Math.min(1, channels[i][offset]));
+                    sample = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+                    view.setInt16(pos, sample, true);
+                    pos += 2;
+                }
+                offset++;
+            }
+
+            function setUint16(data) {
+                view.setUint16(pos, data, true);
+                pos += 2;
+            }
+
+            function setUint32(data) {
+                view.setUint32(pos, data, true);
+                pos += 4;
+            }
+
+            return new Blob([arrayBuffer], { type: 'audio/wav' });
+        }
+
+        function drawWaveform(canvasId, buffer) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            const data = buffer.getChannelData(0);
+            const step = Math.ceil(data.length / canvas.width);
+            const amp = canvas.height / 2;
+
+            ctx.fillStyle = '#f0f0f0';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 2;
+
+            for (let i = 0; i < canvas.width; i++) {
+                let min = 1.0;
+                let max = -1.0;
+                for (let j = 0; j < step; j++) {
+                    const datum = data[(i * step) + j];
+                    if (datum < min) min = datum;
+                    if (datum > max) max = datum;
+                }
+                ctx.moveTo(i, (1 + min) * amp);
+                ctx.lineTo(i, (1 + max) * amp);
+            }
+            ctx.stroke();
+        }
+
+        function createAnimatedVideo(videoId, canvasId, downloadId, type) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            const stream = canvas.captureStream(30);
+            const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+            const chunks = [];
+
+            recorder.ondataavailable = (e) => chunks.push(e.data);
+            recorder.onstop = () => {
+                const blob = new Blob(chunks, { type: 'video/webm' });
+                const url = URL.createObjectURL(blob);
+                
+                const videoElement = document.getElementById(videoId);
+                videoElement.src = url;
+                videoElement.style.display = 'none';
+                
+                const downloadLink = document.getElementById(downloadId);
+                downloadLink.href = url;
+            };
+
+            let frame = 0;
+            const totalFrames = 150;
+
+            function animate() {
+                ctx.fillStyle = '#1a1a2e';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                if (type === 1) {
+                    ctx.save();
+                    ctx.translate(canvas.width / 2, canvas.height / 2);
+                    ctx.rotate((frame * Math.PI) / 30);
+                    
+                    for (let i = 0; i < 5; i++) {
+                        ctx.fillStyle = `hsl(${(frame * 2 + i * 72) % 360}, 70%, 60%)`;
+                        ctx.fillRect(-50 - i * 20, -50 - i * 20, 100 + i * 40, 100 + i * 40);
+                    }
+                    ctx.restore();
+                } else if (type === 2) {
+                    for (let i = 0; i < 50; i++) {
+                        const x = (canvas.width / 2) + Math.sin(frame * 0.05 + i) * (100 + i * 3);
+                        const y = (canvas.height / 2) + Math.cos(frame * 0.05 + i) * (100 + i * 3);
+                        const size = 5 + Math.sin(frame * 0.1 + i) * 3;
+                        
+                        ctx.fillStyle = `hsl(${(frame + i * 7) % 360}, 80%, 60%)`;
+                        ctx.beginPath();
+                        ctx.arc(x, y, size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                frame++;
+                if (frame < totalFrames) {
+                    requestAnimationFrame(animate);
+                } else {
+                    recorder.stop();
+                }
+            }
+
+            recorder.start();
+            animate();
+        }
+
+        function createFootballShort() {
+            const canvas = document.getElementById('cortoCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const duration = 8;
+            const sampleRate = audioContext.sampleRate;
+            const audioBuffer = audioContext.createBuffer(2, sampleRate * duration, sampleRate);
+
+            for (let channel = 0; channel < audioBuffer.numberOfChannels; channel++) {
+                const data = audioBuffer.getChannelData(channel);
+                
+                for (let i = 0; i < audioBuffer.length; i++) {
+                    const t = i / sampleRate;
+                    let sample = 0;
+                    
+                    sample += (Math.random() * 2 - 1) * 0.1;
+                    
+                    if (t < 2) {
+                        sample += Math.sin(2 * Math.PI * 200 * t) * 0.3 * (2 - t) / 2;
+                        sample += Math.sin(2 * Math.PI * 400 * t) * 0.2 * (2 - t) / 2;
+                    }
+                    
+                    if (t > 3 && t < 7) {
+                        const beat = Math.floor((t - 3) * 2) % 3;
+                        const freq = beat === 0 ? 300 : (beat === 1 ? 350 : 400);
+                        const intensity = Math.sin((t - 3) * Math.PI * 2) * 0.25;
+                        sample += Math.sin(2 * Math.PI * freq * t) * intensity;
+                    }
+                    
+                    if (t > 7) {
+                        sample *= (duration - t);
+                    }
+                    
+                    data[i] = sample;
+                }
+            }
+
+            const wavBlob = bufferToWave(audioBuffer);
+            const audioUrl = URL.createObjectURL(wavBlob);
+            const audio = new Audio(audioUrl);
+
+            const videoStream = canvas.captureStream(30);
+            const combinedStream = new MediaStream([...videoStream.getVideoTracks()]);
+            const recorder = new MediaRecorder(combinedStream, { mimeType: 'video/webm' });
+            const chunks = [];
+
+            recorder.ondataavailable = (e) => chunks.push(e.data);
+            recorder.onstop = () => {
+                const videoBlob = new Blob(chunks, { type: 'video/webm' });
+                const videoUrl = URL.createObjectURL(videoBlob);
+                
+                const videoElement = document.getElementById('cortoVideo');
+                videoElement.src = videoUrl;
+                videoElement.style.display = 'none';
+                
+                const downloadLink = document.getElementById('downloadCorto');
+                downloadLink.href = videoUrl;
+            };
+
+            let frame = 0;
+            const fps = 30;
+            const totalFrames = duration * fps;
+            
+            audio.play();
+
+            function animate() {
+                const t = frame / fps;
+                
+                ctx.fillStyle = '#2d5016';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(50, 50, canvas.width - 100, canvas.height - 100);
+                ctx.beginPath();
+                ctx.arc(canvas.width / 2, canvas.height / 2, 80, 0, Math.PI * 2);
+                ctx.stroke();
+
+                if (t < 3) {
+                    const ballX = 200 + (t / 3) * 400;
+                    const ballY = canvas.height / 2 - Math.sin(t * Math.PI * 2) * 50;
+                    
+                    ctx.fillStyle = 'white';
+                    ctx.beginPath();
+                    ctx.arc(ballX, ballY, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = 'black';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    
+                    const playerX = ballX - 50;
+                    const playerY = canvas.height / 2;
+                    
+                    ctx.fillStyle = '#0066cc';
+                    ctx.fillRect(playerX - 15, playerY - 30, 30, 40);
+                    
+                    ctx.fillStyle = '#ffdbac';
+                    ctx.beginPath();
+                    ctx.arc(playerX, playerY - 45, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.strokeStyle = 'white';
+                    ctx.lineWidth = 5;
+                    ctx.strokeRect(canvas.width - 100, canvas.height / 2 - 80, 10, 160);
+                    ctx.strokeRect(canvas.width - 100, canvas.height / 2 - 80, 50, 160);
+                    
+                    if (t > 2.5) {
+                        ctx.fillStyle = 'yellow';
+                        ctx.strokeStyle = 'red';
+                        ctx.lineWidth = 3;
+                        ctx.font = 'bold 80px Arial';
+                        ctx.strokeText('¡GOL!', canvas.width / 2 - 100, 100);
+                        ctx.fillText('¡GOL!', canvas.width / 2 - 100, 100);
+                    }
+                    
+                } else {
+                    ctx.fillStyle = '#1a1a2e';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    for (let row = 0; row < 8; row++) {
+                        for (let col = 0; col < 15; col++) {
+                            const x = 50 + col * 50;
+                            const y = 100 + row * 60;
+                            const bounce = Math.sin(t * Math.PI * 4 + col * 0.5) * 10;
+                            
+                            ctx.fillStyle = `hsl(${(col * 30 + row * 20) % 360}, 70%, 50%)`;
+                            ctx.beginPath();
+                            ctx.arc(x, y + bounce, 15, 0, Math.PI * 2);
+                            ctx.fill();
+                            
+                            ctx.fillRect(x - 10, y + bounce + 10, 20, 25);
+                            
+                            ctx.strokeStyle = ctx.fillStyle;
+                            ctx.lineWidth = 4;
+                            ctx.beginPath();
+                            ctx.moveTo(x - 10, y + bounce + 15);
+                            ctx.lineTo(x - 20, y + bounce);
+                            ctx.moveTo(x + 10, y + bounce + 15);
+                            ctx.lineTo(x + 20, y + bounce);
+                            ctx.stroke();
+                        }
+                    }
+                    
+                    const textBlink = Math.floor(t * 4) % 2;
+                    if (textBlink === 0) {
+                        ctx.fillStyle = '#ff0000';
+                        ctx.strokeStyle = '#ffffff';
+                        ctx.lineWidth = 5;
+                        ctx.font = 'bold 120px Arial';
+                        ctx.strokeText('¡IAGO!', canvas.width / 2 - 150, canvas.height - 100);
+                        ctx.fillText('¡IAGO!', canvas.width / 2 - 150, canvas.height - 100);
+                    }
+                    
+                    for (let i = 0; i < 100; i++) {
+                        const x = (t * 100 + i * 37) % canvas.width;
+                        const y = ((t * 150 + i * 53) % canvas.height);
+                        ctx.fillStyle = `hsl(${i * 7 % 360}, 100%, 60%)`;
+                        ctx.fillRect(x, y, 8, 8);
+                    }
+                }
+
+                frame++;
+                if (frame < totalFrames) {
+                    requestAnimationFrame(animate);
+                } else {
+                    recorder.stop();
+                    audio.pause();
+                }
+            }
+
+            recorder.start();
+            animate();
+        }
+
+        function showPage(pageId) {
+            document.getElementById('home').style.display = 'none';
+            document.getElementById('audios').classList.remove('active');
+            document.getElementById('videos').classList.remove('active');
+            document.getElementById('corto').classList.remove('active');
+
+            if (pageId === 'home') {
+                document.getElementById('home').style.display = 'flex';
+            } else {
+                document.getElementById(pageId).classList.add('active');
+                
+                if (pageId === 'audios' && !window.audiosGenerated) {
+                    createSyntheticAudio('audio1', 'audioCanvas1', 'downloadAudio1', 1);
+                    createSyntheticAudio('audio2', 'audioCanvas2', 'downloadAudio2', 2);
+                    createSyntheticAudio('audio3', 'audioCanvas3', 'downloadAudio3', 3);
+                    window.audiosGenerated = true;
+                }
+                
+                if (pageId === 'videos' && !window.videosGenerated) {
+                    createAnimatedVideo('video1', 'videoCanvas1', 'downloadVideo1', 1);
+                    createAnimatedVideo('video2', 'videoCanvas2', 'downloadVideo2', 2);
+                    window.videosGenerated = true;
+                }
+                
+                if (pageId === 'corto' && !window.cortoGenerated) {
+                    createFootballShort();
+                    window.cortoGenerated = true;
+                }
+            }
+
+            document.querySelectorAll('audio, video').forEach(media => {
+                media.pause();
+            });
+        }
+
+        showPage('home');
+    </script>
+</body>
+</html>
